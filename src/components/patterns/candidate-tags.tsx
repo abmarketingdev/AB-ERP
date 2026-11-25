@@ -7,7 +7,7 @@ import { Button } from "@/components/ui/button";
 import { DatePicker } from "@/components/patterns/date-picker";
 import { Label } from "@/components/ui/label";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
-import { useAssignCandidate, useCandidateReasons, useSetCandidateTags, useTransferTargets } from "@/lib/api/recruitment";
+import { useAssignCandidate, useCandidateReasons, useCreditOptions, useSetCandidateCredit, useSetCandidateTags, useTransferTargets } from "@/lib/api/recruitment";
 import { useAccess } from "@/lib/use-access";
 import { ResponsiveSheet } from "@/components/patterns/responsive-sheet";
 import { CalendarWeek } from "@/components/booking/calendar-week";
@@ -84,6 +84,32 @@ function OwnerPicker({ candidate }: { candidate: Candidate }) {
   );
 }
 
+/** Dana 25.11: «Rekruttert av» — text for everyone, a picker (people + «Ingen») for a superuser. */
+function CreditPicker({ candidate }: { candidate: Candidate }) {
+  const options = useCreditOptions(true);
+  const setCredit = useSetCandidateCredit();
+  const current = candidate.recruitedById ?? NO_OWNER;
+  const list = options.data ?? [];
+  const known = list.some((o) => o.id === current);
+  return (
+    <span className="inline-flex flex-wrap items-center gap-2">
+      <span className="text-muted-foreground">Rekruttert av:</span>
+      <Select value={current} disabled={setCredit.isPending || options.isPending}
+              onValueChange={(v) => { if (v !== current) setCredit.mutate({ id: candidate.id, creditedTo: v === NO_OWNER ? null : v }); }}>
+        <SelectTrigger size="sm" className="h-8 w-[14rem]" aria-label="Endre rekruttert av">
+          <SelectValue placeholder={candidate.recruitedBy || "Ingen"} />
+        </SelectTrigger>
+        <SelectContent>
+          <SelectItem value={NO_OWNER}>Ingen</SelectItem>
+          {!known && current !== NO_OWNER && <SelectItem value={current}>{candidate.recruitedBy || "—"}</SelectItem>}
+          {list.map((o) => <SelectItem key={o.id} value={o.id}>{o.name}{o.role === "leder" ? " (leder)" : ""}</SelectItem>)}
+        </SelectContent>
+      </Select>
+      {setCredit.isError && <span role="alert" className="text-xs text-danger">{errorMessage(setCredit.error)}</span>}
+    </span>
+  );
+}
+
 /**
  * KAND-01 — «Interesse for senere» is a tag, not a column: a candidate parked for a
  * later campaign keeps a real status, so DASH-05's funnel still counts them. The
@@ -94,7 +120,9 @@ function OwnerPicker({ candidate }: { candidate: Candidate }) {
  */
 export function CandidateTags({ candidate }: { candidate: Candidate }) {
   // Anyone who works candidates (recruiter, sales leader, admin) can hand one on.
-  const canAssign = useAccess().can("candidates.write");
+  const access = useAccess();
+  const canAssign = access.can("candidates.write");
+  const canCredit = access.can("candidates_master.read");
   const reasons = useCandidateReasons();
   const setTags = useSetCandidateTags();
   const [followUp, setFollowUp] = React.useState(candidate.followUpOn ?? "");
@@ -114,7 +142,9 @@ export function CandidateTags({ candidate }: { candidate: Candidate }) {
           {canAssign
             ? <OwnerPicker candidate={candidate} />
             : <span><span className="text-muted-foreground">Rekrutterer:</span> {candidate.owner || "—"}</span>}
-          <span><span className="text-muted-foreground">Rekruttert av:</span> {candidate.recruitedBy ?? "—"}</span>
+          {canCredit
+            ? <CreditPicker candidate={candidate} />
+            : <span><span className="text-muted-foreground">Rekruttert av:</span> {candidate.recruitedBy ?? "—"}</span>}
           <span><span className="text-muted-foreground">Kanal:</span> {candidate.source}</span>
         </div>
         <div className="flex flex-wrap items-center gap-2" role="group" aria-label="Tagger">

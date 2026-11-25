@@ -31,6 +31,25 @@ export function useNewCandidateMeta(enabled: boolean) {
   });
 }
 
+// Dana 25.11: a superuser may set or clear «Rekruttert av» afterwards.
+const creditOptionsSchema = z.array(z.object({ id: z.string(), name: z.string(), role: z.string().optional() }));
+export function useCreditOptions(enabled: boolean) {
+  return useQuery({
+    queryKey: ["recruitment", "credit-options"] as const,
+    queryFn: () => apiGet(`${API.recruitment}/candidates/credit-options`, creditOptionsSchema),
+    enabled,
+    staleTime: 5 * 60_000,
+  });
+}
+export function useSetCandidateCredit() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (vars: { id: string; creditedTo: string | null }) =>
+      apiPost(`${API.recruitment}/candidates/${vars.id}/credit`, candidateSchema, { creditedTo: vars.creditedTo }),
+    onSuccess: (updated) => writeCandidate(qc, updated),
+  });
+}
+
 const transferTargetsSchema = z.array(z.object({
   id: z.string(), name: z.string(), role: z.enum(["leder", "rekrutterer"]),
 }));

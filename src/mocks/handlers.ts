@@ -649,6 +649,19 @@ export const handlers = [
     persistDb();
     return HttpResponse.json(c);
   }),
+  http.get("/api/recruitment/candidates/credit-options", async () =>
+    HttpResponse.json([{ id: "u-sophia", name: "Sophia Saman Gooran", role: "rek_emp" }, { id: "u-pedram", name: "Pedram Goran", role: "leder" }])),
+  http.post("/api/recruitment/candidates/:id/credit", async ({ request, params }) => {
+    await latency();
+    const body = (await request.json()) as { creditedTo: string | null };
+    const c = db.candidates.find((x) => x.id === params.id);
+    if (!c) return HttpResponse.json({ message: "Ikke funnet" }, { status: 404 });
+    c.recruitedById = body.creditedTo;
+    c.recruitedBy = body.creditedTo ? (body.creditedTo === "u-sophia" ? "Sophia Saman Gooran" : "Pedram Goran") : null;
+    c.history.push({ id: `h-${Date.now()}`, at: nowStamp(), actor: "Fredrik Amundsen", type: "event", detail: "Rekruttert av endret" });
+    persistDb();
+    return HttpResponse.json(c);
+  }),
   http.post("/api/recruitment/candidates/:id/assign", async ({ request, params }) => {
     await latency();
     const body = (await request.json()) as { assignTo: string | null };
