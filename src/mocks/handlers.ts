@@ -651,12 +651,12 @@ export const handlers = [
   }),
   http.post("/api/recruitment/candidates/:id/assign", async ({ request, params }) => {
     await latency();
-    const body = (await request.json()) as { assignTo: string };
+    const body = (await request.json()) as { assignTo: string | null };
     const c = db.candidates.find((x) => x.id === params.id);
     if (!c) return HttpResponse.json({ message: "Ikke funnet" }, { status: 404 });
     c.history.push({ id: `h-${Date.now()}`, at: nowStamp(), actor: "Fredrik Amundsen", type: "assignment",
-                     detail: `Tildelt ${body.assignTo}` });
-    c.owner = body.assignTo;
+                     detail: body.assignTo ? `Tildelt ${body.assignTo}` : "Rekrutterer fjernet" });
+    c.owner = body.assignTo ?? "";
     persistDb();
     return HttpResponse.json(c);
   }),

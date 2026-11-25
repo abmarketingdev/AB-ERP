@@ -260,7 +260,8 @@ export function useSetEmailEnabled() {
 export function useAssignCandidate() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (vars: { id: string; assignTo: string }) =>
+    // `assignTo: null` = «Ingen» (Dana 25.11): clears the owner; admins only, server-side.
+    mutationFn: (vars: { id: string; assignTo: string | null }) =>
       apiPost(`${API.recruitment}/candidates/${vars.id}/assign`, candidateSchema, { assignTo: vars.assignTo }),
     onSuccess: (updated) => writeCandidate(qc, updated),
   });

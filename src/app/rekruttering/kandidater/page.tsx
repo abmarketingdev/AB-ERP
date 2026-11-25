@@ -209,12 +209,17 @@ function NewCandidateDialog({
   onOpenChange: (open: boolean) => void;
   sources: string[];
 }) {
+  // Dana 25.11: an admin registering someone is «Rekruttert av» but not the owner.
+  const isAdmin = useHasPermission("candidates_master.read");
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>Ny kandidat</DialogTitle>
-          <DialogDescription>Navn, kontakt, kilde og dato registreres. Eier settes til deg.</DialogDescription>
+          <DialogDescription>
+            Navn, kontakt, kilde og dato registreres.{" "}
+            {isAdmin ? "Du står som «Rekruttert av»; rekrutterer velges etterpå med «Tildel»." : "Eier settes til deg."}
+          </DialogDescription>
         </DialogHeader>
         {/* Mounted only while open, so the form starts blank on every opening. */}
         <NewCandidateForm sources={sources} onClose={() => onOpenChange(false)} />

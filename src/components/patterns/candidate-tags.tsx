@@ -20,11 +20,15 @@ import type { Candidate } from "@/types/recruitment";
  * whole person (inbox row, pipeline card, interviews) with one recruiter. Rendered only
  * for users with `candidates.write`; everyone else sees the name.
  */
+const NO_OWNER = "__ingen__";
+
 function OwnerPicker({ candidate }: { candidate: Candidate }) {
   // Sales leaders and recruiters alike (client 2026-10-29): given to a sales leader, he becomes
   // the interview leader too; given to a recruiter, the leader stays.
   const targets = useTransferTargets(true);
   const assign = useAssignCandidate();
+  // Dana 25.11: an admin can also clear the owner («Ingen») — the candidate then waits for «Tildel».
+  const canClear = useAccess().can("candidates_master.read");
   const people = (targets.data ?? []).map((t) => ({ id: t.id, name: `${t.name}${t.role === "leder" ? " (leder)" : ""}`, role: t.role, plain: t.name }));
   const current = candidate.recruiterId ?? "";
   // The current owner (oneself, or an admin who sent the lead on) is not in the list; keep
@@ -38,6 +42,7 @@ function OwnerPicker({ candidate }: { candidate: Candidate }) {
   const [leaderTarget, setLeaderTarget] = React.useState<{ id: string; name: string } | null>(null);
   function choose(to: string) {
     if (!to || to === current) return;
+    if (to === NO_OWNER) { if (current) assign.mutate({ id: candidate.id, assignTo: null }); return; }
     const t = options.find((o) => o.id === to);
     if (t?.role === "leder") setLeaderTarget({ id: t.id, name: t.plain });
     else assign.mutate({ id: candidate.id, assignTo: to });
@@ -47,9 +52,10 @@ function OwnerPicker({ candidate }: { candidate: Candidate }) {
       <span className="text-muted-foreground">Rekrutterer:</span>
       <Select value={current} disabled={assign.isPending || targets.isPending} onValueChange={choose}>
         <SelectTrigger size="sm" className="h-8 w-[14rem]" aria-label="Bytt rekrutterer">
-          <SelectValue placeholder={candidate.owner || "Velg rekrutterer"} />
+          <SelectValue placeholder={candidate.owner || (current ? "Velg rekrutterer" : "Ingen")} />
         </SelectTrigger>
         <SelectContent>
+          {canClear && <SelectItem value={NO_OWNER}>Ingen</SelectItem>}
           {options.map((r) => <SelectItem key={r.id} value={r.id}>{r.name}</SelectItem>)}
         </SelectContent>
       </Select>
