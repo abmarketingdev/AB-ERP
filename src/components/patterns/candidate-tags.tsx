@@ -102,7 +102,7 @@ function CreditPicker({ candidate }: { candidate: Candidate }) {
         <SelectContent>
           <SelectItem value={NO_OWNER}>Ingen</SelectItem>
           {!known && current !== NO_OWNER && <SelectItem value={current}>{candidate.recruitedBy || "—"}</SelectItem>}
-          {list.map((o) => <SelectItem key={o.id} value={o.id}>{o.name}{o.role === "leder" ? " (leder)" : ""}</SelectItem>)}
+          {list.map((o) => <SelectItem key={o.id} value={o.id}>{o.name}{o.role === "leder" ? " (leder)" : o.role === "admin" ? " (admin)" : ""}</SelectItem>)}
         </SelectContent>
       </Select>
       {setCredit.isError && <span role="alert" className="text-xs text-danger">{errorMessage(setCredit.error)}</span>}
