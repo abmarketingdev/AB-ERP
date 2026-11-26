@@ -256,6 +256,11 @@ function OutcomeSheet({ iv, open, onOpenChange, onAttended, early }: { iv: Inter
                 <SelectableButton role="radio" selected={recommend === true} onClick={() => setRecommend(recommend === true ? null : true)}>Ja</SelectableButton>
                 <SelectableButton role="radio" selected={recommend === false} onClick={() => setRecommend(recommend === false ? null : false)}>Nei</SelectableButton>
               </div>
+              <p className="text-xs text-muted-foreground">
+                {recommend === false
+                  ? "Nei: kandidaten settes til «Avvist» og går ikke videre til godkjenning. Kan angres fra kandidatkortet."
+                  : "Ja eller ubesvart: kandidaten går videre, og du får oppgaven «Fyll ut data til godkjenning»."}
+              </p>
             </fieldset>
           </>
         )}
