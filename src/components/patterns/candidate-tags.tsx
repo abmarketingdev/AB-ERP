@@ -84,7 +84,7 @@ function OwnerPicker({ candidate }: { candidate: Candidate }) {
   );
 }
 
-/** Dana 25.11: «Rekruttert av» — text for everyone, a picker (people + «Ingen») for a superuser. */
+/** Dana 25.11: «Rekruttert av» — text for everyone, a picker (people + «Ingen») for a superuser and (AB-13) the owner. */
 function CreditPicker({ candidate }: { candidate: Candidate }) {
   const options = useCreditOptions(true);
   const setCredit = useSetCandidateCredit();
@@ -122,7 +122,8 @@ export function CandidateTags({ candidate }: { candidate: Candidate }) {
   // Anyone who works candidates (recruiter, sales leader, admin) can hand one on.
   const access = useAccess();
   const canAssign = access.can("candidates.write");
-  const canCredit = access.can("candidates_master.read");
+  // AB-13: the owner (anyone who may edit this candidate) sets «Rekruttert av» too, not only a superuser.
+  const canCredit = access.can("candidates_master.read") || (canAssign && candidate.canEdit !== false);
   const reasons = useCandidateReasons();
   const setTags = useSetCandidateTags();
   const [followUp, setFollowUp] = React.useState(candidate.followUpOn ?? "");

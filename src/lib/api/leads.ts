@@ -129,6 +129,16 @@ export function useAssignLeads() {
   });
 }
 
+/** AB-13: set «Rekruttert av» on leads without changing who owns them; `creditedTo: null` = «Ingen». */
+export function useCreditLeads() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (input: { ids: string[]; creditedTo: string | null }) =>
+      apiPost(`${API.recruitment}/leads/credit`, z.object({ assigned: z.number(), skipped: z.number().default(0) }), input),
+    onSuccess: () => invalidateAfterLeadWrite(qc),
+  });
+}
+
 /** Choose the interview leader (salgsleder) for leads; `leaderId: null` clears it. */
 export function useSetLeadLeader() {
   const qc = useQueryClient();

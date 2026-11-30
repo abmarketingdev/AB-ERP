@@ -17,10 +17,11 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import {
-  useLeads, useLeadCounts, useLeadMeta, useSendLeads, useAssignLeads, useDeleteLeads, useSetLeadLeader,
+  useLeads, useLeadCounts, useLeadMeta, useSendLeads, useAssignLeads, useDeleteLeads, useSetLeadLeader, useCreditLeads,
   type DeleteLeadsResult, type LeadQuery,
 } from "@/lib/api/leads";
 import { LEAD_STATUS_LABEL, type Lead, type LeadStatus } from "@/types/lead";
+import { useCreditOptions } from "@/lib/api/recruitment";
 import { MergeDuplicatesDialog } from "@/components/patterns/merge-duplicates-dialog";
 import { AudienceExportDialog } from "@/components/patterns/audience-export";
 import { ChannelMark, ChannelLabel } from "@/components/patterns/channel-mark";
@@ -161,6 +162,8 @@ function SamleinnboksPage() {
   // the first screen; search stays out, it is the filter people actually use there.
   const [filtersOpen, setFiltersOpen] = React.useState(false);
   const [assignTarget, setAssignTarget] = React.useState("");
+  // AB-13: «Rekruttert av» is chosen apart from the owner («Tildel»); "__ingen__" = leave it empty.
+  const [creditTarget, setCreditTarget] = React.useState("");
   const [leaderTarget, setLeaderTarget] = React.useState("");
   const [calendarOpen, setCalendarOpen] = React.useState(false);
   const [lastSend, setLastSend] = React.useState<{ sent: number; skipped: number } | null>(null);
@@ -200,6 +203,8 @@ function SamleinnboksPage() {
   const send = useSendLeads();
   const assign = useAssignLeads();
   const setLeader = useSetLeadLeader();
+  const credit = useCreditLeads();
+  const creditOptions = useCreditOptions(selected.size > 0);
   const del = useDeleteLeads();
 
   const rows = leads.data?.rows ?? [];
@@ -215,7 +220,7 @@ function SamleinnboksPage() {
   // The same «Ny» rule applies to Tildel (LEAD-09): a sent lead has a candidate behind
   // it, and its owner is changed on the candidate so the person is never split in two.
   const sendable = selectedRows.filter((l) => l.status === "ny");
-  const busy = send.isPending || assign.isPending || del.isPending || setLeader.isPending;
+  const busy = send.isPending || assign.isPending || del.isPending || setLeader.isPending || credit.isPending;
 
   const activeFilters =
     [channel, status, promoter, assignedTo].filter((v) => v !== ALL).length +
@@ -340,6 +345,27 @@ function SamleinnboksPage() {
                 }}>
                 <Users className="size-4" /> Tildel {sendable.length}
               </Button>
+            </div>
+            {/* AB-13: who gets the credit («Rekruttert av») — the owner («Tildelt») stays as it is. */}
+            <div className="flex items-center gap-2">
+              <Select value={creditTarget} onValueChange={setCreditTarget}>
+                <SelectTrigger size="sm" className="w-[11rem]" aria-label="Rekruttert av"><SelectValue placeholder="Rekruttert av" /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="__ingen__">Ingen</SelectItem>
+                  {(creditOptions.data ?? []).map((o) => <SelectItem key={o.id} value={o.id}>{o.name}{o.role === "leder" ? " (leder)" : o.role === "admin" ? " (admin)" : ""}</SelectItem>)}
+                </SelectContent>
+              </Select>
+              <Button size="sm" variant="outline" className="gap-1.5" disabled={busy || !creditTarget}
+                onClick={async () => {
+                  const result = await credit.mutateAsync({ ids: [...selected], creditedTo: creditTarget === "__ingen__" ? null : creditTarget });
+                  setLastAssign({ assigned: result.assigned, skipped: result.skipped });
+                  setLastSend(null);
+                  setLastDelete(null);
+                  setSelected(new Set());
+                }}>
+                <Users className="size-4" /> Sett rekruttert av
+              </Button>
+              {credit.isError && <span role="alert" className="text-xs text-danger">{errorMessage(credit.error)}</span>}
             </div>
             {/* The leader (salgsleder) the candidate will meet — preselected when booking. */}
             <div className="flex items-center gap-2">
