@@ -3,7 +3,7 @@
 import * as React from "react";
 import { useParams, useRouter } from "next/navigation";
 import { motion } from "motion/react";
-import { ArrowLeft, ArrowRight, Check, Mail, Phone, FileText, ClipboardCheck, UserMinus, ShieldOff } from "lucide-react";
+import { ArrowLeft, ArrowRight, Check, Mail, Phone, FileText, ClipboardCheck, UserMinus, UserCheck, ShieldOff } from "lucide-react";
 import { BOOKABLE_FROM, CandidateBookingButton, CandidateKommerIkke, bookingModeFor } from "@/components/booking/candidate-booking";
 import { CandidateInterviewBox } from "@/components/booking/candidate-interview-box";
 import { PageHeader } from "@/components/patterns/page-header";
@@ -22,6 +22,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from "@/components/ui/dialog";
 import {
   useAdvanceStage,
+  useHireCandidate,
   useCandidate,
   useStages,
   useMinimiseCandidate,
@@ -145,9 +146,12 @@ function CandidateDetailPage() {
   const setEmail = useSetEmailEnabled();
   const [advanceOpen, setAdvanceOpen] = React.useState(false);
   const [closing, setClosing] = React.useState(false);
+  const [hiring, setHiring] = React.useState(false);
+  const hire = useHireCandidate();
   // GODK-01: the leader sends an interviewed candidate to Ole from here (and from the board's link).
   const [approvalOpen, setApprovalOpen] = React.useState(false);
   const access = useAccess();
+  const canHire = access.can("candidates_master.read");   // Dana 01.12: «Marker som ansatt», superuser
   const maySubmitAny = access.can("approval.submit");
   // «Intervju booket» is only ever set by a real booking (requires: booking), so the next
   // step from Kvalifisert is the booking page, with this candidate preselected. A sales
@@ -244,6 +248,14 @@ function CandidateDetailPage() {
                               Avslutt prosessen
                             </Button>
                           )}
+                          {/* Dana 01.12: hired outside the flow (HR sent the contract by hand) — a superuser
+                              marks the person employed here, without approval or a new contract. */}
+                          {canHire && c.stageId !== "ansatt" && c.stageId !== "onboarding" && (
+                            <Button size="sm" variant="outline" className="gap-1.5" onClick={() => setHiring(true)}>
+                              <UserCheck className="size-3.5" aria-hidden />
+                              Marker som ansatt
+                            </Button>
+                          )}
                         </div>
                       ) : undefined
                     }
@@ -255,6 +267,27 @@ function CandidateDetailPage() {
                         ? <>Du registrerte denne kandidaten; <span className="text-foreground">{c.follow.owner || "en kollega"}</span> eier den nå. Du kan følge med og skrive notater, men ikke endre.</>
                         : <>Du overførte denne kandidaten til <span className="text-foreground">{c.follow.owner || "en kollega"}</span>. Du kan følge med og skrive notater, men ikke endre.</>}
                     </p>
+                  )}
+
+                  {hiring && (
+                    <Card className="border-success/40">
+                      <CardContent className="flex flex-col gap-3 py-4">
+                        <p className="text-sm font-medium">Markere {c.name} som ansatt?</p>
+                        <p className="text-[13px] text-muted-foreground">
+                          Brukes når ansettelsen er gjort utenom systemet (HR har sendt kontrakten selv). Ingen godkjenning,
+                          ingen ny kontrakt og ingen e-post. Finnes det allerede en brukerkonto på samme e-post, kobles den.
+                          «Rekruttert av» blir eieren hvis feltet er tomt.
+                        </p>
+                        <div className="flex flex-wrap gap-2">
+                          <Button size="sm" disabled={hire.isPending}
+                            onClick={() => hire.mutate({ id: c.id }, { onSuccess: () => setHiring(false) })}>
+                            {hire.isPending ? "Lagrer …" : "Ja, marker som ansatt"}
+                          </Button>
+                          <Button size="sm" variant="ghost" onClick={() => setHiring(false)}>Avbryt</Button>
+                        </div>
+                        {hire.isError && <p role="alert" className="text-sm text-danger">{errorMessage(hire.error)}</p>}
+                      </CardContent>
+                    </Card>
                   )}
 
                   {/* FR-R-10 — closing the process, and what it does to the data. */}

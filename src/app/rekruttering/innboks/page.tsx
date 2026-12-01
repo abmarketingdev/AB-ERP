@@ -501,6 +501,7 @@ function SamleinnboksPage() {
                       <TableHead>Kanal</TableHead>
                       <TableHead>Mottatt</TableHead>
                       <TableHead>Rekruttert av</TableHead>
+                      <TableHead>Eier</TableHead>
                       <TableHead>Tildelt</TableHead>
                       <TableHead>Status</TableHead>
                       <TableHead className="text-right">Duplikat</TableHead>
@@ -535,6 +536,7 @@ function SamleinnboksPage() {
                           {dateFmt.format(new Date(lead.receivedAt))}
                         </TableCell>
                         <TableCell className="text-sm text-muted-foreground">{lead.promoter ?? "—"}</TableCell>
+                        <TableCell className="text-sm text-muted-foreground">{lead.eier ?? "—"}</TableCell>
                         <TableCell className="text-sm text-muted-foreground">
                           {lead.assignedTo ?? <Unassigned />}
                           {lead.leader && <span className="block text-xs">Leder: {lead.leader}</span>}

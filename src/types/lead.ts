@@ -77,6 +77,9 @@ export const leadSchema = z.object({
   /** Server ids behind the display names, for filters and assignment. */
   promoterId: z.string().nullable().optional(),
   assignedToId: z.string().nullable().optional(),
+  /** Dana 01.12: «Eier» = who registered the lead. */
+  eier: z.string().nullable().optional(),
+  eierId: z.string().nullable().optional(),
   /** The interview leader (salgsleder) chosen in the inbox; the default when booking. */
   leader: z.string().nullable().optional(),
   leaderId: z.string().nullable().optional(),

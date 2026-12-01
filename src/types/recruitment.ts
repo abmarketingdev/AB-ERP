@@ -166,6 +166,9 @@ export const candidateSchema = z.object({
   leaderId: z.string().nullable().optional(),
   recruitedBy: z.string().nullable().optional(),
   recruitedById: z.string().nullable().optional(),
+  /** Dana 01.12: «Eier» = who registered the person; never changed by «Tildel». */
+  eier: z.string().nullable().optional(),
+  eierId: z.string().nullable().optional(),
   rejectionReason: z.string().nullable().optional(),
   importedFrom: z.string().nullable().optional(),
   /** When the candidate entered its current status (the board's «dager i steget»). */

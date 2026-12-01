@@ -140,6 +140,8 @@ export function CandidateTags({ candidate }: { candidate: Candidate }) {
     <Card>
       <CardContent className="flex flex-col gap-3 py-4">
         <div className="flex flex-wrap items-center gap-x-6 gap-y-1 text-sm">
+          {/* Dana 01.12: «Eier» = who registered the person; «Rekrutterer» is who handles them now. */}
+          <span><span className="text-muted-foreground">Eier:</span> {candidate.eier ?? "—"}</span>
           {canAssign
             ? <OwnerPicker candidate={candidate} />
             : <span><span className="text-muted-foreground">Rekrutterer:</span> {candidate.owner || "—"}</span>}

@@ -41,6 +41,14 @@ export function useCreditOptions(enabled: boolean) {
     staleTime: 5 * 60_000,
   });
 }
+/** Dana 01.12: «Ansatt» — a superuser marks the person employed directly (hired outside the flow). */
+export function useHireCandidate() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (vars: { id: string }) => apiPost(`${API.recruitment}/candidates/${vars.id}/hire`, candidateSchema, {}),
+    onSuccess: (updated) => writeCandidate(qc, updated),
+  });
+}
 export function useSetCandidateCredit() {
   const qc = useQueryClient();
   return useMutation({
