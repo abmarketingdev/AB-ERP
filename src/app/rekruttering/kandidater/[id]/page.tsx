@@ -356,7 +356,9 @@ function CandidateDetailPage() {
                         <div className="flex flex-wrap gap-x-6 gap-y-2 text-sm text-muted-foreground">
                           {c.phone && <span className="flex items-center gap-1.5"><Phone className="size-3.5" /> {formatPhone(c.phone)}</span>}
                           {c.email && <span className="flex min-w-0 items-center gap-1.5"><Mail className="size-3.5 shrink-0" /> <span className="truncate">{c.email}</span></span>}
-                          <span>Eier: <span className="text-foreground">{c.owner}</span></span>
+                          {/* Dana 01.12: Eier = who registered / first took the person; Rekrutterer = who handles them now. */}
+                          <span>Eier: <span className="text-foreground">{c.eier ?? "—"}</span></span>
+                          <span>Rekrutterer: <span className="text-foreground">{c.owner || "—"}</span></span>
                           {canMove ? (
                             <label className="flex items-center gap-2">
                               <Switch checked={c.emailEnabled} disabled={setEmail.isPending} aria-label="E-post til kandidaten"
