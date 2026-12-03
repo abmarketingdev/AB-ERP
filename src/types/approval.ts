@@ -49,6 +49,8 @@ export const approvalSubmitSchema = z.object({
   /** An explicit choice: a missing answer is not «nei». */
   isStudent: z.boolean({ message: "Velg om personen er student" }),
   note: z.string().max(2000).optional(),
+  /** «Promotør-ID» (Ole 02.12) — optional; HR's ab_person_id. */
+  abPersonId: z.string().trim().max(16, "Promotør-ID kan ha maks 16 tegn").optional(),
 });
 export type ApprovalSubmit = z.infer<typeof approvalSubmitSchema>;
 
@@ -69,6 +71,7 @@ export const approvalRequestSchema = z.object({
   positionPercentage: z.coerce.number(),
   isStudent: z.boolean(),
   note: z.string(),
+  abPersonId: z.string().optional(),
   submittedBy: named,
   submittedAt: z.string(),
   decision: z.object({

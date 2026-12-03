@@ -114,6 +114,7 @@ function ApprovalForm({ candidateId, base, submit, onDone }: {
   const [percentage, setPercentage] = React.useState("");
   const [student, setStudent] = React.useState<boolean | null>(null);
   const [note, setNote] = React.useState("");
+  const [abPersonId, setAbPersonId] = React.useState("");
   const [errors, setErrors] = React.useState<FieldError[]>([]);
   const [formError, setFormError] = React.useState<string | null>(null);
 
@@ -132,7 +133,7 @@ function ApprovalForm({ candidateId, base, submit, onDone }: {
     const parsed = approvalSubmitSchema.safeParse({
       candidateId, email, contractKinds: kinds, startDate, teamId, campaignId, positionLevel: level,
       ...(chiefs.length && chief ? { salesChiefId: chief === NO_CHIEF ? null : chief } : {}),
-      workDays: [...days].sort((a, b) => a - b), positionPercentage: percentage, isStudent: student ?? undefined, note,
+      workDays: [...days].sort((a, b) => a - b), positionPercentage: percentage, isStudent: student ?? undefined, note, abPersonId,
     });
     if (!parsed.success) {
       const seen = new Set<string>();
@@ -275,6 +276,13 @@ function ApprovalForm({ candidateId, base, submit, onDone }: {
           ))}
           {fieldError("contractKinds")}
         </fieldset>
+
+        <div className="flex flex-col gap-1.5 sm:col-span-2">
+          <Label htmlFor="abPersonId">Promotør-ID <span className="text-muted-foreground">(valgfritt)</span></Label>
+          <Input id="abPersonId" autoComplete="off" maxLength={16} value={abPersonId} {...aria("abPersonId")}
+            onChange={(e) => setAbPersonId(e.target.value)} />
+          {fieldError("abPersonId")}
+        </div>
 
         <div className="flex flex-col gap-1.5 sm:col-span-2">
           <Label htmlFor="note">Notat til Ole <span className="text-muted-foreground">(valgfritt)</span></Label>

@@ -269,6 +269,7 @@ function SubmittedData({ req }: { req: ApprovalRequest }) {
     ["Arbeidsdager", req.workDays.map((d) => WEEKDAY_LABEL[d]).join(", ")],
     ["Stillingsprosent", `${pctFmt.format(req.positionPercentage)} %`],
     ["Student", req.isStudent ? "Ja" : "Nei"],
+    ["Promotør-ID", req.abPersonId || "—"],
   ];
   return (
     <div className="rounded-lg border border-border bg-muted/30 p-3">
